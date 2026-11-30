@@ -6,7 +6,8 @@ export default function Footer() {
       <p><strong>Contact Manager</strong> · Proyecto académico Code 301</p>
       <p>Autor: Yosidel Huamani Mucha</p>
       <p className="footer-contact">
-        Datos de contacto: reemplaza este texto por tu correo y teléfono antes de entregar.
+        Correo electronico: yosidelhuamanimucha@gmail.com    
+        Numero de telefono: 981370653
       </p>
       <Copyright />
     </footer>
