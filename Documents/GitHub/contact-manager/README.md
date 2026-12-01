@@ -1,73 +1,100 @@
-# Contact Manager — Code 301, Módulo 1
+# Contact Manager — Code 301, Módulos 1 y 2
 
-Aplicación de agenda de contactos desarrollada con React, Vite, JavaScript y React Router. Integra los requisitos de los laboratorios 01, 02, 03 y 04 en una sola aplicación.
+Aplicación de agenda desarrollada con React, Vite, JavaScript y React Router. Esta versión integra los laboratorios 01–08 en un solo proyecto: componentes, props, estado, routing, asincronismo, Service Layer, formularios y CRUD completo.
 
 **Autor:** Yosidel Huamani Mucha  
-**Versión:** 1.0  
-**Módulo:** Code 301 — Módulo 1
+**Curso:** Code 301  
+**Módulos:** 1 y 2
 
 ## Requisitos
 
-- Node.js compatible con la versión de Vite instalada.
+- Node.js compatible con la versión de Vite del proyecto.
 - pnpm.
+- Acceso a Internet para consumir la API del laboratorio.
 
-## Instalación y ejecución
+> Este paquete contiene el código fuente actualizado. Conserva el `package.json`, `pnpm-lock.yaml` y `node_modules` de tu proyecto original; no los reemplaces por otros archivos.
 
-Desde la carpeta raíz del proyecto:
+## Configuración
+
+1. Copia los archivos de este paquete dentro de la carpeta original `contact-manager`.
+2. Crea o verifica el archivo `.env` en la raíz del proyecto:
+
+```env
+VITE_API_URL=https://entermocks.vercel.app/api/contacts
+```
+
+3. Instala dependencias si es necesario y ejecuta:
 
 ```bash
 pnpm install
-pnpm add react-router-dom
 pnpm dev
 ```
 
-Para comprobar la compilación de producción:
+4. Para verificar la compilación de producción:
 
 ```bash
 pnpm build
-pnpm preview
 ```
+
+Si Vite ya está ejecutándose, detén el servidor con `Ctrl + C` antes de volver a iniciarlo.
+
+## API utilizada
+
+- `GET VITE_API_URL` — listar contactos.
+- `POST VITE_API_URL` — crear contacto.
+- `PUT VITE_API_URL/:id` — actualizar contacto.
+- `DELETE VITE_API_URL/:id` — eliminar contacto.
+
+El código espera los campos `id`, `fullname`, `phonenumber`, `email` y `type` utilizados en los ejemplos de los laboratorios. El Service Layer también normaliza variantes frecuentes (`_id`, `fullName`, `name`, `phoneNumber`, `phone`, `role`) y acepta respuestas como un array directo o un array dentro de `contacts`, `data`, `body` o `results`.
+
+La documentación proporcionada por el curso está en <https://entermocks.vercel.app/api-docs>. Si el servidor de la API cambia su contrato, revisa allí la respuesta real y ajusta `src/services/contactService.js`.
 
 ## Funcionalidades incluidas
 
-### Laboratorio 01 — Agenda de Contactos con React
+### Módulo 1 — Laboratorios 01–04
 
-- Proyecto React creado con Vite.
-- Componentes `Header`, `ContactCard`, `ContactList`, `Footer` y `Copyright`.
-- Copyright con año actual dinámico.
-- Estilos inline en Header y tarjetas.
-- Variables CSS de tema: `--primary`, `--secondary` y `--accent`.
-- Alias `@` configurado para importar desde `src`.
+- Componentes reutilizables: `Header`, `ContactCard`, `ContactList`, `Footer`, `Copyright` y `Badge`.
+- JSX, props, destructuring, `.map()`, `key` y estilos condicionales para favoritos.
+- Tema CSS con variables `--primary`, `--secondary` y `--accent`.
+- Alias `@` configurado en Vite.
+- Navegación con `BrowserRouter`, `Routes`, `Route`, `NavLink`, `Link`, `useNavigate` y `useParams`.
+- Detalle dinámico `/contact/:id`, página About, búsqueda por query params y página 404 con redirección.
 
-### Laboratorio 02 — JSX, componentes y props
+### Módulo 2 — Laboratorio 05: Asincronismo y promesas
 
-- `ContactCard` recibe `id`, `name`, `phone`, `email`, `isFavorite` y `role` mediante props.
-- `ContactList` renderiza con `.map()` y `key={contact.id}`.
-- Estilos condicionales para contactos favoritos.
-- Componente `Badge` que recibe `text` y `color`.
-- Contadores de contactos y favoritos.
-- Filtro para mostrar solo favoritos.
+- Promesa de inicialización y splash screen de 3 segundos.
+- Función de simulación `loadAppData()`.
+- Consumo asíncrono de la API con `fetch`, `async/await`, `try/catch` y `finally`.
+- Estados loading, error y empty state.
+- Retry automático de una vez para errores de red y respuestas 5xx, con espera de 2 segundos.
 
-### Laboratorio 03 — State con useState
+### Laboratorio 06: Service Layer y carga automática
 
-- Estado de contactos administrado con `useState` en `App`.
-- Agregar contactos.
-- Eliminar contactos con confirmación.
-- Limpiar todos los contactos con confirmación.
-- Alternar el estado de favorito.
-- Mostrar el último contacto seleccionado.
-- Actualizaciones inmutables con `map`, `filter` y spread.
+- Clase `ContactService` e instancia `contactService`.
+- Funciones exportadas `fetchContacts()` y `getErrorMessage()` para mantener la interfaz usada en el laboratorio.
+- Carga automática al montar el proveedor de contactos.
+- Botón de actualización, estadísticas de requests, timestamp de última carga y búsqueda local.
+- Auto-refresh configurable cada 30 segundos.
+- Skeleton loading.
 
-### Laboratorio 04 — Routing con React Router
+### Laboratorio 07: Formularios y operaciones CRUD
 
-- Rutas `/`, `/about`, `/contact/:id`, `/search?q=ana` y ruta 404.
-- Navegación con `NavLink`, `Link` y `useNavigate`.
-- Parámetros dinámicos con `useParams`.
-- Búsqueda por nombre con `useSearchParams`.
-- Botones Anterior y Siguiente en el detalle.
-- Breadcrumbs clickeables.
-- Cuenta regresiva de cinco segundos y redirección desde 404.
-- Transición visual fade al cambiar de ruta.
+- `ContactForm.jsx` con inputs controlados y envío POST.
+- `ContactEditForm.jsx` con campos precargados y actualización PUT.
+- Estados de guardado, éxito y error.
+- Actualización del listado después de crear o editar.
+- Validación previa al envío y confirmación al descartar cambios del formulario de edición.
+- Botón de edición explícito en cada tarjeta.
+
+### Laboratorio 08: Validación, CRUD completo y retos
+
+- Validación touched/dirty con errores al salir del campo y bordes rojos/verdes.
+- DELETE con diálogo de confirmación y estado de eliminación.
+- Favoritos persistidos en `localStorage` mediante `src/utils/storage.js`.
+- Búsqueda en tiempo real por nombre, teléfono o correo, sin distinguir mayúsculas.
+- Ordenamiento A–Z y Z–A con `localeCompare()` en español.
+- Contador “Mostrando X de Y contactos” y estado sin resultados.
+- Persistencia del último término de búsqueda y ordenamiento.
 
 ## Estructura principal
 
@@ -77,16 +104,29 @@ src/
 │   ├── Badge.jsx
 │   ├── Breadcrumbs.jsx
 │   ├── ContactCard.jsx
+│   ├── ContactEditForm.jsx
+│   ├── ContactForm.jsx
 │   ├── ContactList.jsx
+│   ├── ContactSkeleton.jsx
 │   ├── Copyright.jsx
 │   ├── Footer.jsx
 │   ├── Header.jsx
-│   └── Navbar.jsx
+│   ├── Navbar.jsx
+│   └── SplashScreen.jsx
+├── context/
+│   └── ContactsContext.jsx
 ├── pages/
 │   ├── AboutPage.jsx
 │   ├── ContactDetailPage.jsx
 │   ├── HomePage.jsx
-│   └── NotFoundPage.jsx
+│   ├── NotFoundPage.jsx
+│   └── SearchPage.jsx
+├── services/
+│   └── contactService.js
+├── utils/
+│   ├── initializer.js
+│   ├── storage.js
+│   └── validation.js
 ├── App.jsx
 ├── index.css
 └── main.jsx
@@ -96,52 +136,35 @@ src/
 
 | URL | Resultado |
 |---|---|
-| `/` | Inicio y lista de contactos |
-| `/about` | Acerca de |
-| `/contact/1` | Detalle de Ana García |
-| `/contact/2` | Detalle de Carlos López |
-| `/contact/3` | Detalle de María Torres |
-| `/search?q=ana` | Búsqueda por nombre |
-| `/ruta-inexistente` | Página 404 con redirección |
+| `/` | Inicio, formulario y agenda de contactos |
+| `/search?q=ana` | Búsqueda mediante query param |
+| `/contact/:id` | Detalle dinámico del contacto |
+| `/about` | Información del proyecto |
+| `/cualquier-ruta-inexistente` | Página 404 y redirección al inicio |
 
-## Reflexiones de los laboratorios
+## Preferencias locales
 
-### Laboratorio 02
+Los favoritos, la búsqueda y el ordenamiento se guardan en `localStorage` del navegador. Los favoritos no se envían a la API, tal como pide el Laboratorio 08: son propiedades locales que se combinan con los contactos obtenidos del servidor.
 
-**¿Qué ventaja tiene separar la UI en componentes?**  
-Permite reutilizar partes de la interfaz, mantener el código organizado, facilitar las pruebas y modificar un componente sin tener que reescribir toda la aplicación.
+## Entrega del Módulo 2
 
-**¿Por qué las props fluyen de padre a hijo?**  
-Porque el componente padre es quien entrega los datos al hijo. Este flujo unidireccional hace que sea más fácil identificar de dónde vienen los datos y mantener un comportamiento predecible.
+1. Ejecuta `pnpm build` y comprueba que no existan errores.
+2. Prueba crear, editar y eliminar un contacto con la API.
+3. Marca un contacto como favorito, recarga y comprueba que siga marcado.
+4. Prueba búsqueda, orden A–Z/Z–A, contador y estado vacío.
+5. Graba un GIF o captura que muestre carga automática, creación, edición y eliminación.
+6. Sube los cambios al repositorio y actualiza el README si agregas más datos de entrega.
+7. Antes de entregar, completa en `src/components/Footer.jsx` tu correo y teléfono si el profesor requiere esos datos.
+8. Despliega en Netlify si el curso solicita una URL pública.
 
-**¿Qué pasa si olvidas la prop key en el map()?**  
-React muestra una advertencia porque no puede identificar de forma estable cada elemento de la lista. Esto puede dificultar la actualización correcta de elementos cuando la lista cambia.
+## Comandos Git sugeridos
 
-### Laboratorio 03
+Usa la rama que corresponda al flujo indicado por tu profesor. Para la entrega final del laboratorio 08, las instrucciones proponen:
 
-**¿Por qué usamos `[...contacts, newContact]` en lugar de `contacts.push()`?**  
-Porque el spread crea un array nuevo y respeta la inmutabilidad. `push()` modifica el array existente y no es la forma adecuada de actualizar el estado de React.
+```bash
+git add .
+git commit -m "feat: add validation, delete, and localStorage"
+git push origin lab08-validacion-persistencia
+```
 
-**¿Qué sucede si olvidamos el key en el map()?**  
-React muestra una advertencia y pierde una referencia estable para reconciliar los elementos de la lista.
-
-**¿Cuándo se ejecuta el valor inicial de useState?**  
-Se utiliza al inicializar el estado del componente, en su primer renderizado. Los siguientes renderizados conservan el estado actualizado, no vuelven a aplicar el valor inicial.
-
-### Laboratorio 04
-
-**¿Por qué usar Link en lugar de `<a href>`?**  
-`Link` realiza la navegación dentro de la aplicación React Router sin provocar una recarga completa del documento. Un enlace HTML tradicional normalmente solicita otra página al navegador.
-
-**¿Qué ventaja tiene useParams sobre pasar datos por props?**  
-Permite leer los parámetros dinámicos de la URL, por ejemplo el ID de `/contact/2`. Así se puede abrir directamente el detalle de un contacto mediante su dirección.
-
-**¿Cuándo usarías useNavigate en lugar de Link?**  
-Cuando la navegación debe ocurrir como resultado de una acción o lógica del programa, por ejemplo después de seleccionar un contacto o al terminar la cuenta regresiva de la página 404. Para enlaces normales de navegación es preferible Link o NavLink.
-
-## Antes de entregar
-
-- Reemplaza en `src/components/Footer.jsx` el texto de contacto pendiente por tu correo y teléfono reales, si el profesor exige esos datos.
-- Comprueba las rutas anteriores en el navegador.
-- Ejecuta `pnpm build` y verifica que termine sin errores.
-- Actualiza el enlace al repositorio remoto de GitHub en la plataforma de entrega.
+Después crea un Pull Request hacia `main` y actualiza el despliegue de Netlify.

@@ -1,59 +1,31 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { useContacts } from '@/context/ContactsContext';
 
-export default function Breadcrumbs({ contacts }) {
+export default function Breadcrumbs() {
   const location = useLocation();
-  const { pathname, search } = location;
-  const detailMatch = pathname.match(/^\/contact\/([^/]+)$/);
+  const { id } = useParams();
+  const { contactsWithFavorites } = useContacts();
+  const segments = location.pathname.split('/').filter(Boolean);
 
-  if (pathname === '/') {
-    return (
-      <nav className="breadcrumbs" aria-label="Ruta de navegación">
-        <Link to="/">Inicio</Link>
-      </nav>
-    );
-  }
+  if (segments.length === 0) return null;
 
-  if (detailMatch) {
-    const contact = contacts.find((item) => String(item.id) === detailMatch[1]);
-    const currentLabel = contact ? contact.name : 'Contacto no encontrado';
-
-    return (
-      <nav className="breadcrumbs" aria-label="Ruta de navegación">
-        <Link to="/">Inicio</Link>
-        <span aria-hidden="true">›</span>
-        <Link to="/">Contactos</Link>
-        <span aria-hidden="true">›</span>
-        <Link to={pathname}>{currentLabel}</Link>
-      </nav>
-    );
-  }
-
-  if (pathname === '/about') {
-    return (
-      <nav className="breadcrumbs" aria-label="Ruta de navegación">
-        <Link to="/">Inicio</Link>
-        <span aria-hidden="true">›</span>
-        <Link to="/about">Acerca de</Link>
-      </nav>
-    );
-  }
-
-  if (pathname === '/search') {
-    const query = new URLSearchParams(search).get('q') || '';
-    return (
-      <nav className="breadcrumbs" aria-label="Ruta de navegación">
-        <Link to="/">Inicio</Link>
-        <span aria-hidden="true">›</span>
-        <Link to={`${pathname}${search}`}>Búsqueda{query ? `: ${query}` : ''}</Link>
-      </nav>
-    );
-  }
+  const items = [{ label: 'Inicio', to: '/' }];
+  if (segments[0] === 'about') items.push({ label: 'Acerca de' });
+  else if (segments[0] === 'search') items.push({ label: 'Búsqueda' });
+  else if (segments[0] === 'contact') {
+    const contact = contactsWithFavorites.find((item) => String(item.id) === String(id ?? segments[1]));
+    items.push({ label: 'Contacto', to: '/' });
+    items.push({ label: contact?.fullname ?? `Detalle ${id ?? segments[1]}` });
+  } else items.push({ label: 'Página no encontrada' });
 
   return (
-    <nav className="breadcrumbs" aria-label="Ruta de navegación">
-      <Link to="/">Inicio</Link>
-      <span aria-hidden="true">›</span>
-      <Link to={pathname}>Página no encontrada</Link>
+    <nav className="breadcrumbs" aria-label="Migas de pan">
+      {items.map((item, index) => (
+        <span className="breadcrumb-item" key={`${item.label}-${index}`}>
+          {index > 0 && <span className="breadcrumb-separator">/</span>}
+          {item.to && index !== items.length - 1 ? <Link to={item.to}>{item.label}</Link> : <span aria-current="page">{item.label}</span>}
+        </span>
+      ))}
     </nav>
   );
 }

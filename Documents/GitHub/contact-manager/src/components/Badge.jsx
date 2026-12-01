@@ -1,15 +1,11 @@
-export default function Badge({ text, color = 'var(--secondary)' }) {
-  const isAccent = color === 'var(--accent)';
-
+export default function Badge({ text, color = 'var(--color-primary)' }) {
   return (
     <span
-      className="badge"
-      style={{
-        backgroundColor: color,
-        color: isAccent ? '#302500' : '#ffffff',
-      }}
+      className="role-badge"
+      style={{ '--badge-color': color }}
+      title={text}
     >
-      {text}
+      {text || 'Sin categoría'}
     </span>
   );
 }

@@ -1,141 +1,58 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import ContactForm from '@/components/ContactForm';
 import ContactList from '@/components/ContactList';
+import ContactEditForm from '@/components/ContactEditForm';
+import { useContacts } from '@/context/ContactsContext';
 
-export default function HomePage({
-  contacts,
-  favoriteCount,
-  lastSelectedContact,
-  onAddContact,
-  onDeleteContact,
-  onToggleFavorite,
-  onSelectContact,
-  onClearAll,
-}) {
-  const [searchParams] = useSearchParams();
-  const [searchDraft, setSearchDraft] = useState(searchParams.get('q') || '');
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
-  const activeQuery = searchParams.get('q') || '';
+export default function HomePage() {
+  const { lastSelectedContact, selectContact, contactsWithFavorites } = useContacts();
+  const [editingContact, setEditingContact] = useState(null);
 
-  useEffect(() => {
-    setSearchDraft(activeQuery);
-  }, [activeQuery]);
-
-  function handleSearchSubmit(event) {
-    event.preventDefault();
-    const normalizedQuery = searchDraft.trim();
-
-    if (!normalizedQuery) {
-      navigate('/');
-      return;
-    }
-
-    navigate(`/search?q=${encodeURIComponent(normalizedQuery)}`);
+  function handleContactCreated(contact) {
+    console.info('Nuevo contacto creado:', contact);
   }
 
-  function handleClearSearch() {
-    setSearchDraft('');
-    navigate('/');
+  function handleContactSelect(contact) {
+    selectContact(contact.id);
+    console.info('Contacto seleccionado:', contact);
   }
-
-  // Primero filtramos; ContactList se encarga de renderizar el resultado con map().
-  const visibleContacts = contacts.filter((contact) => {
-    const matchesName = contact.name
-      .toLocaleLowerCase()
-      .includes(activeQuery.toLocaleLowerCase());
-    const matchesFavorite = !favoritesOnly || contact.isFavorite;
-    return matchesName && matchesFavorite;
-  });
-
-  const isSearchPage = location.pathname === '/search';
 
   return (
-    <section>
-      <div className="page-heading">
+    <div className="page-stack">
+      <section className="welcome-panel">
         <div>
-          <h2>{isSearchPage ? 'Resultados de búsqueda' : 'Mis contactos'}</h2>
-          <p className="muted-text">Tu agenda personal, organizada en un solo lugar.</p>
+          <p className="eyebrow">TU AGENDA PERSONAL</p>
+          <h2>Organiza tus conexiones.</h2>
+          <p>Registra, consulta, actualiza y administra tus contactos desde una sola aplicación.</p>
         </div>
-        <div className="stats-panel">
-          <span><strong>{contacts.length}</strong> contactos</span>
-          <span><strong>{favoriteCount}</strong> favoritos</span>
+        <div className="welcome-stat">
+          <strong>{contactsWithFavorites.length}</strong>
+          <span>contactos</span>
         </div>
-      </div>
+      </section>
 
-      <form className="search-form" onSubmit={handleSearchSubmit}>
-        <label className="visually-hidden" htmlFor="contact-search">Buscar contacto por nombre</label>
-        <input
-          id="contact-search"
-          type="search"
-          placeholder="Buscar por nombre..."
-          value={searchDraft}
-          onChange={(event) => setSearchDraft(event.target.value)}
-        />
-        <button className="button button-primary" type="submit">Buscar</button>
-        {(activeQuery || searchDraft) && (
-          <button className="button button-ghost" type="button" onClick={handleClearSearch}>
-            Limpiar búsqueda
-          </button>
-        )}
-      </form>
-
-      <div className="toolbar">
-        <label className="favorite-filter">
-          <input
-            type="checkbox"
-            checked={favoritesOnly}
-            onChange={(event) => setFavoritesOnly(event.target.checked)}
-          />
-          Mostrar solo favoritos
-        </label>
-        <div className="toolbar-actions">
-          <button className="button button-primary" type="button" onClick={onAddContact}>
-            + Agregar contacto
-          </button>
-          <button
-            className="button button-danger-outline"
-            type="button"
-            onClick={onClearAll}
-            disabled={contacts.length === 0}
-          >
-            Limpiar todo
-          </button>
-        </div>
-      </div>
+      <ContactForm onContactCreated={handleContactCreated} />
+      <ContactList onContactSelect={handleContactSelect} onEditContact={setEditingContact} />
 
       {lastSelectedContact && (
-        <aside className="featured-contact">
+        <section className="selected-contact-panel">
           <div>
-            <strong>⭐ Último contacto seleccionado</strong>
-            <p>{lastSelectedContact.name} · {lastSelectedContact.phone}</p>
+            <p className="eyebrow">ÚLTIMA SELECCIÓN</p>
+            <h3>📋 {lastSelectedContact.fullname}</h3>
+            <p>📞 {lastSelectedContact.phonenumber || 'Sin teléfono'}</p>
+            <p>✉️ {lastSelectedContact.email || 'Sin correo'}</p>
           </div>
-          <Link to={`/contact/${lastSelectedContact.id}`}>Ver destacado</Link>
-        </aside>
+          <span className="selected-chip">Contacto destacado</span>
+        </section>
       )}
 
-      <div className="list-heading">
-        <h3>Lista de contactos</h3>
-        <span className="muted-text">Mostrando {visibleContacts.length} de {contacts.length}</span>
-      </div>
-
-      {isSearchPage && activeQuery && (
-        <p className="muted-text search-summary">Búsqueda por nombre: “{activeQuery}”</p>
+      {editingContact && (
+        <ContactEditForm
+          contact={editingContact}
+          onContactUpdated={() => setEditingContact(null)}
+          onCancel={() => setEditingContact(null)}
+        />
       )}
-
-      <ContactList
-        contacts={visibleContacts}
-        onDeleteContact={onDeleteContact}
-        onToggleFavorite={onToggleFavorite}
-        onSelectContact={onSelectContact}
-        selectedContactId={lastSelectedContact?.id ?? null}
-        emptyMessage={
-          contacts.length === 0
-            ? 'Todavía no tienes contactos. Usa “Agregar contacto” para comenzar.'
-            : 'No se encontraron contactos con esos filtros.'
-        }
-      />
-    </section>
+    </div>
   );
 }

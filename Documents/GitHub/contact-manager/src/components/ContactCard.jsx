@@ -2,87 +2,69 @@ import { Link, useNavigate } from 'react-router-dom';
 import Badge from '@/components/Badge';
 
 const roleColors = {
-  Amigo: 'var(--secondary)',
-  Trabajo: 'var(--primary)',
-  Familia: 'var(--accent)',
-  Nuevo: '#64748b',
+  Amigo: '#159c86',
+  Trabajo: '#3977d5',
+  Familia: '#bd8a19',
+  Otro: '#7663bb',
 };
 
 export default function ContactCard({
   id,
   name,
   phone,
-  email = 'Sin correo registrado',
+  email,
   isFavorite = false,
   role = 'Sin categoría',
-  onDeleteContact,
+  contactData,
+  onDelete,
   onToggleFavorite,
-  onSelectContact,
+  onSelect,
+  onEdit,
   isSelected = false,
 }) {
   const navigate = useNavigate();
+  const contact = contactData ?? { id, fullname: name, phonenumber: phone, email, type: role, isFavorite };
+  const isContactFavorite = Boolean(isFavorite);
 
-  const cardStyle = {
-    border: isFavorite ? '2px solid var(--accent)' : '1px solid #d8dee8',
-    borderRadius: '10px',
-    padding: '16px',
-    marginBottom: '12px',
-    backgroundColor: isFavorite ? '#fffbea' : '#ffffff',
-    boxShadow: isSelected ? '0 0 0 3px rgba(74, 144, 226, 0.18)' : 'none',
-  };
-
-  function handleOpenWithNavigate() {
-    onSelectContact?.(id);
-    navigate(`/contact/${id}`);
-  }
-
-  function handleNameClick() {
-    onSelectContact?.(id);
+  function handleViewDetails() {
+    onSelect?.(contact);
+    navigate(`/contact/${contact.id}`);
   }
 
   return (
-    <article style={cardStyle} className="contact-card">
-      <div className="contact-card-heading">
-        <div>
-          <h3 className="contact-name">
-            <Link to={`/contact/${id}`} onClick={handleNameClick}>
+    <article className={`contact-card${isContactFavorite ? ' favorite-card' : ''}${isSelected ? ' selected-card' : ''}`}>
+      <div className="contact-card-top">
+        <div className="contact-identity">
+          <h3>
+            <Link to={`/contact/${contact.id}`} onClick={() => onSelect?.(contact)}>
               {name}
             </Link>
-            <span className="favorite-star" aria-label={isFavorite ? 'Favorito' : 'No favorito'}>
-              {isFavorite ? '⭐' : '☆'}
-            </span>
           </h3>
-          <Badge text={role} color={roleColors[role] || 'var(--secondary)'} />
+          <Badge text={role || 'Sin categoría'} color={roleColors[contact.type] || '#64748b'} />
         </div>
-        {isSelected && <span className="selected-label">Destacado</span>}
+        <button
+          className={`icon-button favorite-button${isFavorite ? ' is-favorite' : ''}`}
+          type="button"
+          title={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+          aria-label={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+          onClick={(event) => { event.stopPropagation(); onToggleFavorite?.(contact.id); }}
+        >
+          {isContactFavorite ? '⭐' : '☆'}
+        </button>
       </div>
 
-      <p className="contact-detail">📞 {phone}</p>
-      <p className="contact-detail">✉️ {email}</p>
+      <div className="contact-meta">
+        <p>📞 <span>{phone || 'Sin teléfono'}</span></p>
+        <p>✉️ <span>{email || 'Sin correo registrado'}</span></p>
+      </div>
 
       <div className="contact-actions">
-        <button
-          className="button button-primary button-small"
-          type="button"
-          onClick={handleOpenWithNavigate}
-        >
-          Ver detalle
-        </button>
-        <button
-          className="button button-secondary button-small"
-          type="button"
-          onClick={() => onToggleFavorite?.(id)}
-        >
-          {isFavorite ? 'Quitar favorito' : 'Marcar favorito'}
-        </button>
-        <button
-          className="button button-danger button-small"
-          type="button"
-          onClick={() => onDeleteContact?.(id)}
-        >
-          Eliminar
-        </button>
+        <button className="button button-primary button-small" type="button" onClick={handleViewDetails}>Ver detalle</button>
+        <button className="button button-outline button-small" type="button" onClick={(event) => { event.stopPropagation(); onSelect?.(contact); }}>Seleccionar</button>
+        <button className="button button-outline button-small" type="button" onClick={(event) => { event.stopPropagation(); onEdit?.(contact); }}>✏️ Editar</button>
+        <button className="button button-danger button-small" type="button" onClick={(event) => { event.stopPropagation(); onDelete?.(contact); }}>🗑️ Eliminar</button>
       </div>
+      {isSelected && <p className="selected-note">Contacto destacado actualmente</p>}
     </article>
   );
 }
