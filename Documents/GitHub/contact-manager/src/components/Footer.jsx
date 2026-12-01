@@ -3,12 +3,11 @@ import Copyright from '@/components/Copyright';
 export default function Footer() {
   return (
     <footer className="app-footer">
-      <p><strong>Contact Manager</strong> · Proyecto académico Code 301</p>
-      <p>Autor: Yosidel Huamani Mucha</p>
-      <p className="footer-contact">
-        Correo electronico: yosidelhuamanimucha@gmail.com    
-        Numero de telefono: 981370653
-      </p>
+      <div>
+        <strong>Contact Manager</strong>
+        <p>Agenda de contactos · React + Vite</p>
+        <p className="footer-contact-note">Completa aquí tu correo y teléfono de contacto antes de entregar.</p>
+      </div>
       <Copyright />
     </footer>
   );

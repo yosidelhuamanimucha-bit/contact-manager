@@ -2,29 +2,25 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 export default function NotFoundPage() {
-  const [seconds, setSeconds] = useState(5);
   const navigate = useNavigate();
+  const [countdown, setCountdown] = useState(5);
 
   useEffect(() => {
-    if (seconds === 0) {
+    if (countdown <= 0) {
       navigate('/', { replace: true });
       return undefined;
     }
-
-    const timerId = window.setTimeout(() => {
-      setSeconds((currentSeconds) => currentSeconds - 1);
-    }, 1000);
-
-    return () => window.clearTimeout(timerId);
-  }, [seconds, navigate]);
+    const timeoutId = window.setTimeout(() => setCountdown((current) => current - 1), 1000);
+    return () => window.clearTimeout(timeoutId);
+  }, [countdown, navigate]);
 
   return (
-    <section className="not-found content-panel">
-      <p className="error-code">404</p>
+    <section className="panel not-found-panel">
+      <p className="not-found-code">404</p>
       <h2>Página no encontrada</h2>
-      <p>La dirección que buscas no existe.</p>
-      <p className="redirect-message">Redirigiendo al inicio en {seconds}...</p>
-      <Link className="button button-primary inline-button" to="/">Volver ahora</Link>
+      <p>La dirección que intentas abrir no existe en Contact Manager.</p>
+      <p className="redirect-countdown">Redirigiendo al inicio en <strong>{countdown}</strong>...</p>
+      <Link className="button button-primary" to="/">Volver al inicio ahora</Link>
     </section>
   );
 }
